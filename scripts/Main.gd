@@ -27,8 +27,18 @@ func _spawn_player() -> void:
 
 func _spawn_ai_agents() -> void:
 	for i in Balance.AI_COUNT:
-		var ai := AIAgent.new()
-		_agents.add_child(ai)
-		var ai_name: String = AI_NAMES[i % AI_NAMES.size()]
-		ai.setup(ai_name, Color.from_hsv(randf(), 0.6, 0.95))
-		ai.spawn_cell(GameManager.random_world_position(), Balance.START_MASS)
+		_spawn_one_ai(i)
+
+
+func _spawn_one_ai(index: int) -> void:
+	var ai := AIAgent.new()
+	_agents.add_child(ai)
+	var ai_name: String = AI_NAMES[index % AI_NAMES.size()]
+	ai.setup(ai_name, Color.from_hsv(randf(), 0.6, 0.95))
+	ai.spawn_cell(GameManager.random_world_position(), Balance.START_MASS)
+	ai.died.connect(_on_ai_died)
+
+
+## Repone un agente IA tras su muerte para mantener la población de la arena.
+func _on_ai_died(_agent: Agent) -> void:
+	_spawn_one_ai.call_deferred(randi())

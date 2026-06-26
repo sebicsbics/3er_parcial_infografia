@@ -25,13 +25,68 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 
-## Política de decisión. Se irá enriqueciendo con prioridades (huir/cazar/comer).
+## Política de decisión por prioridades: huir > cazar > comer > vagar.
 func _decide() -> void:
+	var origin := get_centroid()
+	var my_mass := largest_cell_mass()
+
+	# 1) Huir de una amenaza cercana (máxima prioridad).
+	var threat := _nearest_threat(origin, my_mass)
+	if threat != null:
+		var away: Vector2 = origin - threat.global_position
+		if away.length() < 1.0:
+			away = Vector2.RIGHT.rotated(randf() * TAU)
+		_target_point = GameManager.clamp_to_world(origin + away.normalized() * Balance.AI_DANGER_RADIUS)
+		return
+
+	# 2) Cazar una celda enemiga que pueda comer.
+	var prey := _nearest_prey(origin, my_mass)
+	if prey != null:
+		_target_point = prey.global_position
+		return
+
+	# 3) Comer el pellet más cercano.
 	var food := _nearest_pellet()
 	if food != null:
 		_target_point = food.global_position
-	else:
-		_wander()
+		return
+
+	# 4) Vagar.
+	_wander()
+
+
+## Celda enemiga más cercana que puede comernos, dentro del radio de peligro.
+func _nearest_threat(origin: Vector2, my_mass: float) -> Node:
+	var best: Node = null
+	var best_d := Balance.AI_DANGER_RADIUS * Balance.AI_DANGER_RADIUS
+	for other in GameManager.agents:
+		if other == self or not is_instance_valid(other):
+			continue
+		for ocell in other.cells:
+			if ocell.mass < my_mass * Balance.EAT_RATIO:
+				continue
+			var d: float = origin.distance_squared_to(ocell.global_position)
+			if d < best_d:
+				best_d = d
+				best = ocell
+	return best
+
+
+## Celda enemiga más cercana que podemos comer, dentro del radio de visión.
+func _nearest_prey(origin: Vector2, my_mass: float) -> Node:
+	var best: Node = null
+	var best_d := Balance.AI_VISION_RADIUS * Balance.AI_VISION_RADIUS
+	for other in GameManager.agents:
+		if other == self or not is_instance_valid(other):
+			continue
+		for ocell in other.cells:
+			if my_mass < ocell.mass * Balance.EAT_RATIO:
+				continue
+			var d: float = origin.distance_squared_to(ocell.global_position)
+			if d < best_d:
+				best_d = d
+				best = ocell
+	return best
 
 
 ## Pellet más cercano dentro del radio de visión, o null.

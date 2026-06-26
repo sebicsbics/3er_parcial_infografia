@@ -43,10 +43,26 @@ func _physics_process(delta: float) -> void:
 	_handle_eating()
 
 
-## Cada celda absorbe los pellets que alcanza, sumando su masa (crecimiento).
+## Cada celda absorbe los pellets y celdas enemigas que alcanza (crecimiento).
 func _handle_eating() -> void:
 	for cell in cells:
 		_cell_eat_pellets(cell)
+		_cell_eat_enemies(cell)
+
+
+## La celda se come las celdas de otros agentes que cumplen la regla de comer.
+func _cell_eat_enemies(cell: Cell) -> void:
+	for other in GameManager.agents:
+		if other == self or not is_instance_valid(other):
+			continue
+		for ocell in other.cells.duplicate():
+			if not is_instance_valid(ocell):
+				continue
+			if cell.global_position.distance_squared_to(ocell.global_position) > cell.radius * cell.radius:
+				continue
+			if cell.eats(ocell):
+				cell.mass += ocell.mass
+				other.remove_cell(ocell)
 
 
 func _cell_eat_pellets(cell: Cell) -> void:
@@ -128,4 +144,19 @@ func remove_cell(cell: Cell) -> void:
 	if is_instance_valid(cell):
 		cell.queue_free()
 	if cells.is_empty():
-		died.emit(self)
+		_die()
+
+
+## Se invoca cuando el agente se queda sin celdas. Por defecto se elimina del
+## árbol. Player lo sobreescribe para gestionar game over / respawn.
+func _die() -> void:
+	died.emit(self)
+	queue_free()
+
+
+## Masa de la celda más grande del agente (referencia para comparar amenazas).
+func largest_cell_mass() -> float:
+	var m := 0.0
+	for cell in cells:
+		m = maxf(m, cell.mass)
+	return m

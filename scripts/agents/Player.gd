@@ -10,3 +10,8 @@ func _ready() -> void:
 
 func get_target_point() -> Vector2:
 	return get_global_mouse_position()
+
+
+## El jugador no se elimina al morir: se notifica para mostrar game over / respawn.
+func _die() -> void:
+	died.emit(self)
