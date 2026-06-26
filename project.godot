@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Balance="*res://autoload/Balance.gd"
 GameManager="*res://autoload/GameManager.gd"
 
 [display]

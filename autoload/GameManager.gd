@@ -11,10 +11,14 @@ signal player_respawned()
 
 enum State { PLAYING, GAME_OVER }
 
-## Límites del mundo (sobrescrito por Balance en una fase posterior).
+## Límites del mundo (tomado de Balance).
 var world_size: Vector2 = Vector2(6000, 6000)
 
 var state: State = State.PLAYING
+
+
+func _ready() -> void:
+	world_size = Balance.WORLD_SIZE
 
 ## Listas globales de entidades vivas.
 var agents: Array = []        ## Array[Agent]
