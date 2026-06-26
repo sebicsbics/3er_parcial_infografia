@@ -27,7 +27,26 @@ func _physics_process(delta: float) -> void:
 
 ## Política de decisión. Se irá enriqueciendo con prioridades (huir/cazar/comer).
 func _decide() -> void:
-	_wander()
+	var food := _nearest_pellet()
+	if food != null:
+		_target_point = food.global_position
+	else:
+		_wander()
+
+
+## Pellet más cercano dentro del radio de visión, o null.
+func _nearest_pellet() -> Node:
+	var origin := get_centroid()
+	var best: Node = null
+	var best_d := Balance.AI_VISION_RADIUS * Balance.AI_VISION_RADIUS
+	for p in GameManager.pellets:
+		if not is_instance_valid(p):
+			continue
+		var d: float = origin.distance_squared_to(p.global_position)
+		if d < best_d:
+			best_d = d
+			best = p
+	return best
 
 
 ## Elige un punto aleatorio nuevo cuando llega cerca del actual.
