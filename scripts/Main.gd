@@ -14,6 +14,7 @@ const AI_NAMES: Array[String] = [
 
 func _ready() -> void:
 	print("AgarClone — escena principal cargada.")
+	GameManager.entities_root = $Entities
 	_spawn_player()
 	_spawn_ai_agents()
 

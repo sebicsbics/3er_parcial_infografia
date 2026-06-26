@@ -29,6 +29,15 @@ var ejected: Array = []       ## Array[EjectedMass]
 ## Referencia directa al agente humano (puede ser null tras game over).
 var player: Node = null
 
+## Nodo contenedor de entidades del mundo (lo fija Main al iniciar).
+var entities_root: Node = null
+
+
+## Agrega una entidad al mundo (contenedor de entidades de la escena principal).
+func add_entity(node: Node) -> void:
+	if entities_root != null:
+		entities_root.add_child(node)
+
 
 func reset() -> void:
 	agents.clear()

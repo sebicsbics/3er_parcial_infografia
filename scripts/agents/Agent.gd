@@ -47,7 +47,24 @@ func _physics_process(delta: float) -> void:
 func _handle_eating() -> void:
 	for cell in cells:
 		_cell_eat_pellets(cell)
+		_cell_eat_ejected(cell)
 		_cell_eat_enemies(cell)
+
+
+## La celda absorbe masa expulsada que solapa (de cualquier agente, incluido el propio).
+func _cell_eat_ejected(cell: Cell) -> void:
+	var eaten: Array = []
+	for blob in GameManager.ejected:
+		if not is_instance_valid(blob):
+			continue
+		if cell.global_position.distance_squared_to(blob.global_position) > cell.radius * cell.radius:
+			continue
+		if cell.overlaps_center(blob):
+			eaten.append(blob)
+	for blob in eaten:
+		cell.mass += blob.mass
+		GameManager.unregister_ejected(blob)
+		blob.queue_free()
 
 
 ## La celda se come las celdas de otros agentes que cumplen la regla de comer.
