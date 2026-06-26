@@ -17,12 +17,12 @@ func get_target_point() -> Vector2:
 	return _target_point
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	_decide_accum += delta
 	if _decide_accum >= Balance.AI_DECISION_INTERVAL:
 		_decide_accum = 0.0
 		_decide()
-	super._physics_process(delta)
+	super._process(delta)
 
 
 ## Política de decisión por prioridades: huir > cazar > comer > vagar.

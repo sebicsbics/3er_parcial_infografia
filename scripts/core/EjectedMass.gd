@@ -25,7 +25,7 @@ func launch(dir: Vector2, emitter_color: Color) -> void:
 	velocity = dir.normalized() * Balance.EJECT_SPEED
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	global_position += velocity * delta
 	velocity = velocity.lerp(Vector2.ZERO, clampf(Balance.EJECT_FRICTION * delta, 0.0, 1.0))
 	global_position = GameManager.clamp_to_world(global_position, radius)

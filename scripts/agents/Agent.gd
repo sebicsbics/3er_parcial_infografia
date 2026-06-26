@@ -33,7 +33,7 @@ func get_target_point() -> Vector2:
 	return get_centroid()
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	if cells.is_empty():
 		return
 	var target := get_target_point()

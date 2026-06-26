@@ -20,16 +20,16 @@ func _draw() -> void:
 	# Fondo.
 	draw_rect(Rect2(Vector2.ZERO, size), BG_COLOR, true)
 
-	# Líneas verticales.
+	# Líneas verticales (antialiased y algo más anchas para no titilar al mover/zoom).
 	var x := 0.0
 	while x <= size.x:
-		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID_COLOR, 1.0)
+		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID_COLOR, 2.0, true)
 		x += step
 
 	# Líneas horizontales.
 	var y := 0.0
 	while y <= size.y:
-		draw_line(Vector2(0, y), Vector2(size.x, y), GRID_COLOR, 1.0)
+		draw_line(Vector2(0, y), Vector2(size.x, y), GRID_COLOR, 2.0, true)
 		y += step
 
 	# Borde del mundo.

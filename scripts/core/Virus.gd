@@ -29,7 +29,7 @@ func _exit_tree() -> void:
 	GameManager.unregister_virus(self)
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	if velocity.length_squared() > 1.0:
 		global_position += velocity * delta
 		velocity = velocity.lerp(Vector2.ZERO, clampf(Balance.EJECT_FRICTION * delta, 0.0, 1.0))
