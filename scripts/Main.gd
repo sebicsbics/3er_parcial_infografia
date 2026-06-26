@@ -24,7 +24,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_ESCAPE:
-				get_tree().reload_current_scene()
+				_restart_player()
 			KEY_SPACE:
 				if GameManager.state == GameManager.State.GAME_OVER:
 					_respawn_player()
@@ -52,6 +52,24 @@ func _on_player_died(agent: Agent) -> void:
 
 
 func _respawn_player() -> void:
+	GameManager.state = GameManager.State.PLAYING
+	_spawn_player()
+	GameManager.player_respawned.emit()
+
+
+## Reinicia SOLO al jugador a su masa inicial, sin tocar la sala: la misma
+## instancia de GameManager y los demás agentes (con su masa) siguen vivos.
+## Demuestra que el mundo es estado del singleton, independiente de tu jugador.
+func _restart_player() -> void:
+	GameManager.persistent_player_score = 0.0
+	var old: Node = GameManager.player
+	GameManager.player = null
+	if is_instance_valid(old):
+		# Sacarlo de la lista y vaciar sus celdas para que, antes de liberarse,
+		# no interactúe (ni se coma al jugador nuevo que aparece en el centro).
+		GameManager.unregister_agent(old)
+		old.cells.clear()
+		old.queue_free()
 	GameManager.state = GameManager.State.PLAYING
 	_spawn_player()
 	GameManager.player_respawned.emit()

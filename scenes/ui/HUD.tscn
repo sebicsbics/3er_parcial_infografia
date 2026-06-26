@@ -37,7 +37,7 @@ offset_left = 12.0
 offset_top = -44.0
 offset_right = 520.0
 offset_bottom = -16.0
-text = "Mouse: mover   |   W: expulsar masa   |   Espacio: dividir/dash   |   Esc: reiniciar"
+text = "Mouse: mover   |   W: expulsar masa   |   Espacio: dividir/dash   |   Esc: reiniciar tu masa (misma sala)"
 
 [node name="GameOver" type="Control" parent="."]
 layout_mode = 1
@@ -85,5 +85,5 @@ horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="GameOver/Panel/VBox"]
 layout_mode = 2
-text = "ESPACIO: reconectar al GameManager (conservas tu masa)   ·   ESC: nueva partida"
+text = "ESPACIO: reconectar (conservas tu masa)   ·   ESC: reiniciar tu masa (misma sala)"
 horizontal_alignment = 1
