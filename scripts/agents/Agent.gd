@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 	for cell in cells:
 		cell.move_toward_point(target, delta)
 	_apply_self_repulsion(delta)
-	_handle_eating()
+	_handle_eating(delta)
 	_handle_merge()
 
 
@@ -67,11 +67,11 @@ func _handle_merge() -> void:
 
 ## Cada celda absorbe los pellets, masa expulsada, celdas enemigas y virus que
 ## alcanza. Se itera sobre una copia porque comer un virus puede crear celdas.
-func _handle_eating() -> void:
+func _handle_eating(delta: float) -> void:
 	for cell in cells.duplicate():
 		if not is_instance_valid(cell):
 			continue
-		_cell_eat_pellets(cell)
+		_cell_eat_pellets(cell, delta)
 		_cell_eat_ejected(cell)
 		_cell_eat_enemies(cell)
 		_cell_eat_viruses(cell)
@@ -145,16 +145,26 @@ func _cell_eat_enemies(cell: Cell) -> void:
 				other.remove_cell(ocell)
 
 
-func _cell_eat_pellets(cell: Cell) -> void:
+func _cell_eat_pellets(cell: Cell, delta: float) -> void:
+	# Los pellets son atraídos (gravedad) cuando entran en el rango; cuanto más
+	# cerca, más fuerte. Dentro del radio de la celda, se comen.
+	var attract_range := cell.radius + Balance.PELLET_ATTRACT_RANGE
+	var attract_range_sq := attract_range * attract_range
 	var eaten: Array = []
 	for pellet in GameManager.pellets:
 		if not is_instance_valid(pellet):
 			continue
-		# Filtro grueso por distancia antes de la regla de comer.
-		if cell.global_position.distance_squared_to(pellet.global_position) > cell.radius * cell.radius:
+		var dist_sq: float = cell.global_position.distance_squared_to(pellet.global_position)
+		if dist_sq > attract_range_sq:
 			continue
 		if cell.eats(pellet):
 			eaten.append(pellet)
+			continue
+		# Atracción proporcional a la cercanía.
+		var dist := sqrt(dist_sq)
+		var pull := 1.0 - dist / attract_range
+		var dir: Vector2 = (cell.global_position - pellet.global_position) / maxf(dist, 0.001)
+		pellet.global_position += dir * Balance.PELLET_ATTRACT_SPEED * pull * delta
 	for pellet in eaten:
 		cell.mass += pellet.mass
 		GameManager.unregister_pellet(pellet)

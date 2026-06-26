@@ -14,6 +14,8 @@ const MIN_CELL_MASS: float = 10.0               ## masa mínima de una celda viv
 ## --- Pellets ---
 const PELLET_MASS: float = 1.0
 const PELLET_TARGET_COUNT: int = 800
+const PELLET_ATTRACT_RANGE: float = 140.0       ## distancia extra (más allá del radio) de atracción
+const PELLET_ATTRACT_SPEED: float = 260.0       ## velocidad máxima de atracción del pellet (px/s)
 
 ## --- Virus ---
 const VIRUS_MASS: float = 100.0
