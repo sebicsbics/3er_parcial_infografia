@@ -1,7 +1,7 @@
 class_name Main
 extends Node2D
-## Escena principal del juego. Por ahora es un placeholder de infraestructura;
-## en fases posteriores hospedará la arena, la cámara, los agentes y la UI.
+## Escena principal: hospeda la arena, las entidades, el spawner y la cámara.
+## En fases posteriores creará al jugador, los agentes IA y la UU.
 
 func _ready() -> void:
-	print("AgarClone — escena principal cargada (placeholder).")
+	print("AgarClone — escena principal cargada.")

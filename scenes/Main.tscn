@@ -1,14 +1,20 @@
-[gd_scene load_steps=4 format=3 uid="uid://bagarclonemain01"]
+[gd_scene load_steps=5 format=3 uid="uid://bagarclonemain01"]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/systems/Arena.gd" id="2_arena"]
 [ext_resource type="Script" path="res://scripts/systems/GameCamera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/systems/Spawner.gd" id="4_spawner"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("2_arena")
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="PelletSpawner" type="Node" parent="Entities"]
+script = ExtResource("4_spawner")
 
 [node name="GameCamera" type="Camera2D" parent="."]
 script = ExtResource("3_camera")
