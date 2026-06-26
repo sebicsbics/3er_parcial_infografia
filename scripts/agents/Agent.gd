@@ -41,6 +41,28 @@ func _physics_process(delta: float) -> void:
 		cell.move_toward_point(target, delta)
 	_apply_self_repulsion(delta)
 	_handle_eating()
+	_handle_merge()
+
+
+## Fusiona dos celdas propias cuando ambas superaron su cooldown y se solapan lo
+## suficiente. La celda mayor sobrevive y absorbe a la menor (una fusión/frame).
+func _handle_merge() -> void:
+	var n := cells.size()
+	if n < 2:
+		return
+	for i in n:
+		for j in range(i + 1, n):
+			var a: Cell = cells[i]
+			var b: Cell = cells[j]
+			if not (a.is_merge_ready() and b.is_merge_ready()):
+				continue
+			var dist := a.global_position.distance_to(b.global_position)
+			if dist < maxf(a.radius, b.radius):
+				var survivor := a if a.mass >= b.mass else b
+				var absorbed := b if survivor == a else a
+				survivor.mass += absorbed.mass
+				remove_cell(absorbed)
+				return
 
 
 ## Cada celda absorbe los pellets, masa expulsada, celdas enemigas y virus que
