@@ -11,6 +11,8 @@ script = ExtResource("1_main")
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("2_arena")
 
+[node name="Agents" type="Node2D" parent="."]
+
 [node name="Entities" type="Node2D" parent="."]
 
 [node name="PelletSpawner" type="Node" parent="Entities"]
