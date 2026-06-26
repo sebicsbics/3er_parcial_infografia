@@ -43,12 +43,53 @@ func _physics_process(delta: float) -> void:
 	_handle_eating()
 
 
-## Cada celda absorbe los pellets y celdas enemigas que alcanza (crecimiento).
+## Cada celda absorbe los pellets, masa expulsada, celdas enemigas y virus que
+## alcanza. Se itera sobre una copia porque comer un virus puede crear celdas.
 func _handle_eating() -> void:
-	for cell in cells:
+	for cell in cells.duplicate():
+		if not is_instance_valid(cell):
+			continue
 		_cell_eat_pellets(cell)
 		_cell_eat_ejected(cell)
 		_cell_eat_enemies(cell)
+		_cell_eat_viruses(cell)
+
+
+## Si una celda lo bastante grande solapa un virus, lo consume y se divide en dos.
+func _cell_eat_viruses(cell: Cell) -> void:
+	for virus in GameManager.viruses.duplicate():
+		if not is_instance_valid(virus):
+			continue
+		if cell.mass <= Balance.VIRUS_MASS:
+			continue
+		if cell.global_position.distance_squared_to(virus.global_position) > cell.radius * cell.radius:
+			continue
+		if cell.overlaps_center(virus):
+			_consume_virus(cell, virus)
+			return
+
+
+## Consume el virus y divide la celda en dos bolitas de distinto tamaño (60/40),
+## con impulso de separación y cooldown de fusión. Respeta MAX_CELLS_PER_AGENT.
+func _consume_virus(cell: Cell, virus: Node) -> void:
+	var total: float = cell.mass + virus.mass
+	GameManager.unregister_virus(virus)
+	virus.queue_free()
+
+	if cells.size() >= Balance.MAX_CELLS_PER_AGENT:
+		cell.mass = total
+		return
+
+	var big := total * Balance.VIRUS_SPLIT_RATIO
+	var small := total * (1.0 - Balance.VIRUS_SPLIT_RATIO)
+	var dir := Vector2.RIGHT.rotated(randf() * TAU)
+
+	cell.mass = big
+	var new_cell := spawn_cell(cell.global_position + dir * cell.radius, small)
+	cell.add_impulse(-dir * Balance.SPLIT_IMPULSE)
+	new_cell.add_impulse(dir * Balance.SPLIT_IMPULSE)
+	cell.start_merge_cooldown()
+	new_cell.start_merge_cooldown()
 
 
 ## La celda absorbe masa expulsada que solapa (de cualquier agente, incluido el propio).
