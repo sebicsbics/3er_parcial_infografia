@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://bagarclonevirus01"]
+
+[ext_resource type="Script" path="res://scripts/core/Virus.gd" id="1_virus"]
+
+[node name="Virus" type="Area2D"]
+monitoring = false
+monitorable = false
+script = ExtResource("1_virus")
