@@ -42,6 +42,7 @@ const MERGE_COOLDOWN_PER_MASS: float = 0.02     ## segundos extra por unidad de 
 const MAX_CELLS_PER_AGENT: int = 16
 const SPLIT_IMPULSE: float = 400.0              ## impulso de separación al dividir
 const CELL_REPULSION: float = 200.0             ## repulsión entre celdas propias no fusionables
+const IMPULSE_DAMP: float = 6.0                 ## amortiguación de impulsos de celda (1/s)
 
 ## --- Cámara ---
 const CAMERA_BASE_ZOOM: float = 1.0
