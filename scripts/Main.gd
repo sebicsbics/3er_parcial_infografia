@@ -6,9 +6,16 @@ extends Node2D
 @onready var _agents: Node2D = $Agents
 
 
+const AI_NAMES: Array[String] = [
+	"Nova", "Zeta", "Orbe", "Pulpo", "Comet", "Vortex", "Bólido", "Quark",
+	"Pixel", "Glob", "Titán", "Eco", "Nimbo", "Drako", "Lumen", "Cosmo",
+]
+
+
 func _ready() -> void:
 	print("AgarClone — escena principal cargada.")
 	_spawn_player()
+	_spawn_ai_agents()
 
 
 func _spawn_player() -> void:
@@ -16,3 +23,12 @@ func _spawn_player() -> void:
 	_agents.add_child(player)
 	player.setup("Tú", Color(0.30, 0.70, 1.0))
 	player.spawn_cell(GameManager.world_size * 0.5, Balance.START_MASS)
+
+
+func _spawn_ai_agents() -> void:
+	for i in Balance.AI_COUNT:
+		var ai := AIAgent.new()
+		_agents.add_child(ai)
+		var ai_name: String = AI_NAMES[i % AI_NAMES.size()]
+		ai.setup(ai_name, Color.from_hsv(randf(), 0.6, 0.95))
+		ai.spawn_cell(GameManager.random_world_position(), Balance.START_MASS)
