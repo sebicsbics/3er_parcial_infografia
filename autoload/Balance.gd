@@ -35,6 +35,7 @@ const EJECT_MASS: float = 16.0                  ## masa descontada al expulsar
 const EJECT_LOSS: float = 0.9                   ## % de masa conservada al expulsar
 const EJECT_SPEED: float = 1000.0               ## velocidad inicial de la masa expulsada
 const EJECT_FRICTION: float = 4.0               ## decaimiento de velocidad por segundo
+const EJECTED_LIFETIME: float = 15.0            ## segundos antes de que la masa expulsada se desvanezca
 
 ## --- División / fusión ---
 const MERGE_COOLDOWN_BASE: float = 15.0         ## segundos mínimos antes de fusionar

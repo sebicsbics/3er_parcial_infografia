@@ -5,6 +5,7 @@ extends Entity
 ## alimentar virus (ver Virus). Se registra en GameManager.ejected.
 
 var velocity: Vector2 = Vector2.ZERO
+var _age: float = 0.0
 
 
 func _ready() -> void:
@@ -28,3 +29,9 @@ func _physics_process(delta: float) -> void:
 	global_position += velocity * delta
 	velocity = velocity.lerp(Vector2.ZERO, clampf(Balance.EJECT_FRICTION * delta, 0.0, 1.0))
 	global_position = GameManager.clamp_to_world(global_position, radius)
+
+	# Se desvanece tras un tiempo para no saturar la arena.
+	_age += delta
+	if _age >= Balance.EJECTED_LIFETIME:
+		GameManager.unregister_ejected(self)
+		queue_free()

@@ -39,19 +39,29 @@ func _decide() -> void:
 		_target_point = GameManager.clamp_to_world(origin + away.normalized() * Balance.AI_DANGER_RADIUS)
 		return
 
-	# 2) Cazar una celda enemiga que pueda comer.
+	# 2) Si es grande, esquivar virus cercanos (lo dividirían).
+	if my_mass > Balance.VIRUS_MASS:
+		var virus := _nearest_virus(origin)
+		if virus != null:
+			var away: Vector2 = origin - virus.global_position
+			if away.length() < 1.0:
+				away = Vector2.RIGHT.rotated(randf() * TAU)
+			_target_point = GameManager.clamp_to_world(origin + away.normalized() * Balance.AI_DANGER_RADIUS)
+			return
+
+	# 3) Cazar una celda enemiga que pueda comer.
 	var prey := _nearest_prey(origin, my_mass)
 	if prey != null:
 		_target_point = prey.global_position
 		return
 
-	# 3) Comer el pellet más cercano.
+	# 4) Comer el pellet más cercano.
 	var food := _nearest_pellet()
 	if food != null:
 		_target_point = food.global_position
 		return
 
-	# 4) Vagar.
+	# 5) Vagar.
 	_wander()
 
 
@@ -86,6 +96,20 @@ func _nearest_prey(origin: Vector2, my_mass: float) -> Node:
 			if d < best_d:
 				best_d = d
 				best = ocell
+	return best
+
+
+## Virus más cercano dentro del radio de peligro, o null.
+func _nearest_virus(origin: Vector2) -> Node:
+	var best: Node = null
+	var best_d := Balance.AI_DANGER_RADIUS * Balance.AI_DANGER_RADIUS
+	for v in GameManager.viruses:
+		if not is_instance_valid(v):
+			continue
+		var d: float = origin.distance_squared_to(v.global_position)
+		if d < best_d:
+			best_d = d
+			best = v
 	return best
 
 
