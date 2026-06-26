@@ -40,6 +40,29 @@ func _physics_process(delta: float) -> void:
 	for cell in cells:
 		cell.move_toward_point(target, delta)
 	_apply_self_repulsion(delta)
+	_handle_eating()
+
+
+## Cada celda absorbe los pellets que alcanza, sumando su masa (crecimiento).
+func _handle_eating() -> void:
+	for cell in cells:
+		_cell_eat_pellets(cell)
+
+
+func _cell_eat_pellets(cell: Cell) -> void:
+	var eaten: Array = []
+	for pellet in GameManager.pellets:
+		if not is_instance_valid(pellet):
+			continue
+		# Filtro grueso por distancia antes de la regla de comer.
+		if cell.global_position.distance_squared_to(pellet.global_position) > cell.radius * cell.radius:
+			continue
+		if cell.eats(pellet):
+			eaten.append(pellet)
+	for pellet in eaten:
+		cell.mass += pellet.mass
+		GameManager.unregister_pellet(pellet)
+		pellet.queue_free()
 
 
 ## Empuja entre sí las celdas propias que aún no pueden fusionarse, para que no se
