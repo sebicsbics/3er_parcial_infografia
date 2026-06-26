@@ -43,7 +43,9 @@ const EJECTED_LIFETIME: float = 15.0            ## segundos antes de que la masa
 const MERGE_COOLDOWN_BASE: float = 15.0         ## segundos mínimos antes de fusionar
 const MERGE_COOLDOWN_PER_MASS: float = 0.02     ## segundos extra por unidad de masa
 const MAX_CELLS_PER_AGENT: int = 16
-const SPLIT_IMPULSE: float = 400.0              ## impulso de separación al dividir
+const SPLIT_IMPULSE: float = 400.0              ## impulso de separación al dividir (por virus)
+const SPLIT_MIN_MASS: float = 2.0 * START_MASS  ## masa mínima para poder dividirse manualmente
+const SPLIT_DASH_IMPULSE: float = 1200.0        ## impulso del dash al dividirse (Espacio)
 const CELL_REPULSION: float = 200.0             ## repulsión entre celdas propias no fusionables
 const IMPULSE_DAMP: float = 6.0                 ## amortiguación de impulsos de celda (1/s)
 

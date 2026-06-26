@@ -22,6 +22,7 @@ Singleton como única fuente de estado global.
 |--------|---------|
 | Mover | Mouse (las celdas persiguen el cursor) |
 | Expulsar masa | `W` |
+| Dividirse con dash (impulsarse para comer) | `Espacio` |
 | Reaparecer (tras morir) | `Espacio` |
 | Reiniciar partida | `Esc` |
 

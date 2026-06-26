@@ -17,8 +17,11 @@ func get_target_point() -> Vector2:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_W:
-			_eject_mass()
+		match event.keycode:
+			KEY_W:
+				_eject_mass()
+			KEY_SPACE:
+				split_toward(get_global_mouse_position())
 
 
 ## Expulsa una bolita de masa desde cada celda con masa suficiente, hacia el cursor.

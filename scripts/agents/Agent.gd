@@ -229,6 +229,26 @@ func spawn_cell(global_pos: Vector2, m: float) -> Cell:
 	return cell
 
 
+## Divide cada celda con masa suficiente en dos mitades iguales, lanzando la
+## nueva hacia `point` con un fuerte impulso (dash) para impulsarse y comer.
+## Ambas mitades quedan con cooldown de fusión. Respeta MAX_CELLS_PER_AGENT.
+func split_toward(point: Vector2) -> void:
+	for cell in cells.duplicate():
+		if cells.size() >= Balance.MAX_CELLS_PER_AGENT:
+			break
+		if cell.mass < Balance.SPLIT_MIN_MASS:
+			continue
+		var dir: Vector2 = (point - cell.global_position).normalized()
+		if dir == Vector2.ZERO:
+			dir = Vector2.RIGHT
+		var half: float = cell.mass * 0.5
+		cell.mass = half
+		var new_cell := spawn_cell(cell.global_position + dir * cell.radius, half)
+		new_cell.add_impulse(dir * Balance.SPLIT_DASH_IMPULSE)
+		cell.start_merge_cooldown()
+		new_cell.start_merge_cooldown()
+
+
 func remove_cell(cell: Cell) -> void:
 	cells.erase(cell)
 	if is_instance_valid(cell):

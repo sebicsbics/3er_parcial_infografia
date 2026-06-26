@@ -37,7 +37,7 @@ offset_left = 12.0
 offset_top = -44.0
 offset_right = 520.0
 offset_bottom = -16.0
-text = "Mouse: mover   |   W: expulsar masa   |   Esc: reiniciar"
+text = "Mouse: mover   |   W: expulsar masa   |   Espacio: dividir/dash   |   Esc: reiniciar"
 
 [node name="GameOver" type="Control" parent="."]
 layout_mode = 1
