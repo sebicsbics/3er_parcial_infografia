@@ -14,9 +14,20 @@ const AI_NAMES: Array[String] = [
 
 func _ready() -> void:
 	print("AgarClone — escena principal cargada.")
+	GameManager.reset()
 	GameManager.entities_root = $Entities
 	_spawn_player()
 	_spawn_ai_agents()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_ESCAPE:
+				get_tree().reload_current_scene()
+			KEY_SPACE:
+				if GameManager.state == GameManager.State.GAME_OVER:
+					_respawn_player()
 
 
 func _spawn_player() -> void:
@@ -24,6 +35,21 @@ func _spawn_player() -> void:
 	_agents.add_child(player)
 	player.setup("Tú", Color(0.30, 0.70, 1.0))
 	player.spawn_cell(GameManager.world_size * 0.5, Balance.START_MASS)
+	player.died.connect(_on_player_died)
+
+
+## El jugador murió: registra el game over (su masa final ya es 0; se usa la última conocida).
+func _on_player_died(agent: Agent) -> void:
+	GameManager.trigger_game_over(agent.get_score())
+	if is_instance_valid(agent):
+		agent.queue_free()
+	GameManager.player = null
+
+
+func _respawn_player() -> void:
+	GameManager.state = GameManager.State.PLAYING
+	_spawn_player()
+	GameManager.player_respawned.emit()
 
 
 func _spawn_ai_agents() -> void:
