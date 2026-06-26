@@ -25,38 +25,35 @@ func _process(delta: float) -> void:
 	super._process(delta)
 
 
-## Política de decisión por prioridades: huir > cazar > comer > vagar.
+## Política de decisión por prioridades: huir > esquivar virus > cazar > comer >
+## vagar. La IA solo percibe lo que entra en "su pantalla" (un rectángulo del
+## tamaño de la ventana centrado en ella): no es omnisciente.
 func _decide() -> void:
 	var origin := get_centroid()
 	var my_mass := largest_cell_mass()
+	var half := _screen_half()
 
-	# 1) Huir de una amenaza cercana (máxima prioridad).
-	var threat := _nearest_threat(origin, my_mass)
+	# 1) Huir de una amenaza visible (máxima prioridad).
+	var threat := _nearest_threat(origin, my_mass, half)
 	if threat != null:
-		var away: Vector2 = origin - threat.global_position
-		if away.length() < 1.0:
-			away = Vector2.RIGHT.rotated(randf() * TAU)
-		_target_point = GameManager.clamp_to_world(origin + away.normalized() * Balance.AI_DANGER_RADIUS)
+		_target_point = _flee_from(origin, threat.global_position)
 		return
 
-	# 2) Si es grande, esquivar virus cercanos (lo dividirían).
+	# 2) Si es grande, esquivar virus visibles (lo dividirían).
 	if my_mass > Balance.VIRUS_MASS:
-		var virus := _nearest_virus(origin)
+		var virus := _nearest_virus(origin, half)
 		if virus != null:
-			var away: Vector2 = origin - virus.global_position
-			if away.length() < 1.0:
-				away = Vector2.RIGHT.rotated(randf() * TAU)
-			_target_point = GameManager.clamp_to_world(origin + away.normalized() * Balance.AI_DANGER_RADIUS)
+			_target_point = _flee_from(origin, virus.global_position)
 			return
 
-	# 3) Cazar una celda enemiga que pueda comer.
-	var prey := _nearest_prey(origin, my_mass)
+	# 3) Cazar una celda enemiga visible que pueda comer.
+	var prey := _nearest_prey(origin, my_mass, half)
 	if prey != null:
 		_target_point = prey.global_position
 		return
 
-	# 4) Comer el pellet más cercano.
-	var food := _nearest_pellet()
+	# 4) Comer el pellet visible más cercano.
+	var food := _nearest_pellet(origin, half)
 	if food != null:
 		_target_point = food.global_position
 		return
@@ -65,32 +62,36 @@ func _decide() -> void:
 	_wander()
 
 
-## Celda enemiga más cercana que puede comernos, dentro del radio de peligro.
-func _nearest_threat(origin: Vector2, my_mass: float) -> Node:
+## Mitad del tamaño de la pantalla (en unidades de mundo): extensión de la percepción.
+func _screen_half() -> Vector2:
+	return get_viewport().get_visible_rect().size * 0.5
+
+
+## ¿`pos` cae dentro de la "pantalla" de la IA (rectángulo centrado en `origin`)?
+func _sees(origin: Vector2, pos: Vector2, half: Vector2) -> bool:
+	var d := (pos - origin).abs()
+	return d.x <= half.x and d.y <= half.y
+
+
+## Punto destino para alejarse de `danger`.
+func _flee_from(origin: Vector2, danger: Vector2) -> Vector2:
+	var away: Vector2 = origin - danger
+	if away.length() < 1.0:
+		away = Vector2.RIGHT.rotated(randf() * TAU)
+	return GameManager.clamp_to_world(origin + away.normalized() * Balance.AI_DANGER_RADIUS)
+
+
+## Celda enemiga visible más cercana que puede comernos.
+func _nearest_threat(origin: Vector2, my_mass: float, half: Vector2) -> Node:
 	var best: Node = null
-	var best_d := Balance.AI_DANGER_RADIUS * Balance.AI_DANGER_RADIUS
+	var best_d := INF
 	for other in GameManager.agents:
 		if other == self or not is_instance_valid(other):
 			continue
 		for ocell in other.cells:
 			if ocell.mass < my_mass * Balance.EAT_RATIO:
 				continue
-			var d: float = origin.distance_squared_to(ocell.global_position)
-			if d < best_d:
-				best_d = d
-				best = ocell
-	return best
-
-
-## Celda enemiga más cercana que podemos comer, dentro del radio de visión.
-func _nearest_prey(origin: Vector2, my_mass: float) -> Node:
-	var best: Node = null
-	var best_d := Balance.AI_VISION_RADIUS * Balance.AI_VISION_RADIUS
-	for other in GameManager.agents:
-		if other == self or not is_instance_valid(other):
-			continue
-		for ocell in other.cells:
-			if my_mass < ocell.mass * Balance.EAT_RATIO:
+			if not _sees(origin, ocell.global_position, half):
 				continue
 			var d: float = origin.distance_squared_to(ocell.global_position)
 			if d < best_d:
@@ -99,12 +100,33 @@ func _nearest_prey(origin: Vector2, my_mass: float) -> Node:
 	return best
 
 
-## Virus más cercano dentro del radio de peligro, o null.
-func _nearest_virus(origin: Vector2) -> Node:
+## Celda enemiga visible más cercana que podemos comer.
+func _nearest_prey(origin: Vector2, my_mass: float, half: Vector2) -> Node:
 	var best: Node = null
-	var best_d := Balance.AI_DANGER_RADIUS * Balance.AI_DANGER_RADIUS
+	var best_d := INF
+	for other in GameManager.agents:
+		if other == self or not is_instance_valid(other):
+			continue
+		for ocell in other.cells:
+			if my_mass < ocell.mass * Balance.EAT_RATIO:
+				continue
+			if not _sees(origin, ocell.global_position, half):
+				continue
+			var d: float = origin.distance_squared_to(ocell.global_position)
+			if d < best_d:
+				best_d = d
+				best = ocell
+	return best
+
+
+## Virus visible más cercano, o null.
+func _nearest_virus(origin: Vector2, half: Vector2) -> Node:
+	var best: Node = null
+	var best_d := INF
 	for v in GameManager.viruses:
 		if not is_instance_valid(v):
+			continue
+		if not _sees(origin, v.global_position, half):
 			continue
 		var d: float = origin.distance_squared_to(v.global_position)
 		if d < best_d:
@@ -113,13 +135,14 @@ func _nearest_virus(origin: Vector2) -> Node:
 	return best
 
 
-## Pellet más cercano dentro del radio de visión, o null.
-func _nearest_pellet() -> Node:
-	var origin := get_centroid()
+## Pellet visible más cercano, o null.
+func _nearest_pellet(origin: Vector2, half: Vector2) -> Node:
 	var best: Node = null
-	var best_d := Balance.AI_VISION_RADIUS * Balance.AI_VISION_RADIUS
+	var best_d := INF
 	for p in GameManager.pellets:
 		if not is_instance_valid(p):
+			continue
+		if not _sees(origin, p.global_position, half):
 			continue
 		var d: float = origin.distance_squared_to(p.global_position)
 		if d < best_d:

@@ -57,8 +57,7 @@ const CAMERA_SMOOTH: float = 5.0                ## suavizado de seguimiento/zoom
 ## --- IA ---
 const AI_COUNT: int = 12                        ## cantidad de agentes IA en la arena
 const AI_DECISION_INTERVAL: float = 0.25        ## cada cuánto re-decide la IA (s)
-const AI_VISION_RADIUS: float = 1200.0          ## radio de percepción de la IA
-const AI_DANGER_RADIUS: float = 600.0           ## radio de detección de amenazas
+const AI_DANGER_RADIUS: float = 600.0           ## distancia de huida al alejarse de una amenaza
 
 ## --- UI ---
 const LEADERBOARD_REFRESH: float = 0.25         ## cada cuánto refresca el leaderboard (s)
