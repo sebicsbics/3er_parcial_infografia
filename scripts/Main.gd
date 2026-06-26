@@ -34,13 +34,18 @@ func _spawn_player() -> void:
 	var player := Player.new()
 	_agents.add_child(player)
 	player.setup("Tú", Color(0.30, 0.70, 1.0))
-	player.spawn_cell(GameManager.world_size * 0.5, Balance.START_MASS)
+	# El score se recupera del SINGLETON: si ya había uno guardado (tras morir),
+	# el nuevo nodo reaparece con esa misma masa, demostrando que el estado vive
+	# en GameManager y no en el Player destruido.
+	var start_mass: float = maxf(Balance.START_MASS, GameManager.persistent_player_score)
+	player.spawn_cell(GameManager.world_size * 0.5, start_mass)
 	player.died.connect(_on_player_died)
 
 
-## El jugador murió: registra el game over (su masa final ya es 0; se usa la última conocida).
+## El jugador murió: guarda su última masa en el SINGLETON antes de destruir el nodo.
 func _on_player_died(agent: Agent) -> void:
-	GameManager.trigger_game_over(agent.get_score())
+	GameManager.persistent_player_score = agent.last_known_score
+	GameManager.trigger_game_over(agent.last_known_score)
 	if is_instance_valid(agent):
 		agent.queue_free()
 	GameManager.player = null

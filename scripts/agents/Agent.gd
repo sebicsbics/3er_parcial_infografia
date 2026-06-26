@@ -13,6 +13,8 @@ const CELL_SCENE := preload("res://scenes/entities/Cell.tscn")
 var agent_name: String = "Agent"
 var color: Color = Color.WHITE
 var cells: Array = []   ## Array[Cell]
+## Última masa conocida mientras estaba vivo (al morir, get_score() ya da 0).
+var last_known_score: float = 0.0
 
 
 func _ready() -> void:
@@ -42,6 +44,7 @@ func _process(delta: float) -> void:
 	_apply_self_repulsion(delta)
 	_handle_eating(delta)
 	_handle_merge()
+	last_known_score = get_score()
 
 
 ## Fusiona dos celdas propias cuando ambas superaron su cooldown y se solapan lo

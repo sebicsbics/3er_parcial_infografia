@@ -29,6 +29,11 @@ var ejected: Array = []       ## Array[EjectedMass]
 ## Referencia directa al agente humano (puede ser null tras game over).
 var player: Node = null
 
+## Score del jugador conservado por el SINGLETON: aunque el nodo Player se
+## destruya al morir, este valor persiste, y al reconectarse (respawn) el nuevo
+## jugador lo recupera. Demuestra que el estado vive en el autoload, no en el nodo.
+var persistent_player_score: float = 0.0
+
 ## Nodo contenedor de entidades del mundo (lo fija Main al iniciar).
 var entities_root: Node = null
 
@@ -45,6 +50,7 @@ func reset() -> void:
 	viruses.clear()
 	ejected.clear()
 	player = null
+	persistent_player_score = 0.0
 	state = State.PLAYING
 
 
